@@ -58,3 +58,6 @@ infrastructure/terraform/*.tfvars
 
 # Azure
 .azure/
+
+# GitHub workflows (require separate permissions to push)
+.github/
