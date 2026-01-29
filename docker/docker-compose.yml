@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  inference-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=/app/models/patchcore_best.ckpt
+      - MODEL_TYPE=patchcore
+    volumes:
+      - ../models:/app/models:ro
+      - ../outputs:/app/outputs
+    restart: unless-stopped

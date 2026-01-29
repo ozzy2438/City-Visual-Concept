@@ -1,0 +1,36 @@
+# Model configuration for Visual Inspection Copilot
+
+model:
+  type: patchcore          # patchcore | patchcore_lite | padim
+  backbone: wide_resnet50_2
+  layers:
+    - layer2
+    - layer3
+  coreset_sampling_ratio: 0.1
+  num_neighbors: 9
+
+data:
+  image_size: 256
+  crop_size: 224
+  batch_size: 32
+  num_workers: 4
+  normalization:
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+
+inference:
+  device: auto             # auto | cpu | cuda
+  output_dir: ./outputs
+
+severity_thresholds:
+  critical: 80
+  high: 60
+  medium: 40
+  low: 20
+
+azure:
+  storage_container_uploads: inspection-uploads
+  storage_container_results: inspection-results
+  cosmos_database: inspection-db
+  cosmos_container: inspection-results
+  service_bus_queue: inference-queue

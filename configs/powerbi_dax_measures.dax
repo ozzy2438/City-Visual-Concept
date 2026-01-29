@@ -1,0 +1,48 @@
+// DAX measures for Power BI dashboard
+
+Total Inspections = COUNTROWS('InspectionResults')
+
+Defects Found =
+CALCULATE(
+    COUNTROWS('InspectionResults'),
+    'InspectionResults'[defect_score] > 40
+)
+
+Critical Defects =
+CALCULATE(
+    COUNTROWS('InspectionResults'),
+    'InspectionResults'[severity] = "critical"
+)
+
+Avg Defect Score = AVERAGE('InspectionResults'[defect_score])
+
+MoM Defect Change =
+VAR CurrentMonth = [Defects Found]
+VAR PreviousMonth =
+    CALCULATE(
+        [Defects Found],
+        DATEADD('Calendar'[Date], -1, MONTH)
+    )
+RETURN
+    IF(PreviousMonth = 0, BLANK(), DIVIDE(CurrentMonth - PreviousMonth, PreviousMonth))
+
+Defect Rate = DIVIDE([Defects Found], [Total Inspections])
+
+Risk Score =
+SUMX(
+    'InspectionResults',
+    SWITCH(
+        'InspectionResults'[severity],
+        "critical", 100,
+        "high", 75,
+        "medium", 50,
+        "low", 25,
+        0
+    ) * 'InspectionResults'[confidence] / 100
+)
+
+Actions Required =
+CALCULATE(
+    COUNTROWS('InspectionResults'),
+    'InspectionResults'[action_class] IN {"urgent_safety", "immediate_repair"}
+)
